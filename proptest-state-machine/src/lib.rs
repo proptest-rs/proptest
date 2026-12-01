@@ -12,6 +12,23 @@
 //! Please refer to the Proptest Book chapter "State Machine testing" to learn
 //! when and how to use this and how it's made.
 
+#[cfg(feature = "persistence")]
+pub mod persistence;
+
+/// The regression file for the named test in the calling crate, source file
+/// and module.
+#[cfg(feature = "persistence")]
+#[macro_export]
+macro_rules! persist_path {
+    ($test_name:expr) => {
+        $crate::persistence::store::path_for(
+            ::core::env!("CARGO_MANIFEST_DIR"),
+            ::core::file!(),
+            ::core::module_path!(),
+            $test_name,
+        )
+    };
+}
 pub mod strategy;
 pub mod test_runner;
 
