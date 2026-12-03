@@ -117,13 +117,39 @@ macro_rules! small_array {
     };
 }
 
+/// Builds `[T; N]` by calling `f(0)`, `f(1)`, ... in order, stopping at the
+/// first error. Elements built before the error are dropped.
+fn try_build_array<T, E, const N: usize>(
+    mut f: impl FnMut(usize) -> Result<T, E>,
+) -> Result<[T; N], E> {
+    let mut error = None;
+    let items: [Option<T>; N] = core::array::from_fn(|i| {
+        if error.is_some() {
+            return None;
+        }
+        match f(i) {
+            Ok(item) => Some(item),
+            Err(e) => {
+                error = Some(e);
+                None
+            }
+        }
+    });
+    match error {
+        Some(e) => Err(e),
+        None => Ok(items.map(|item| {
+            item.unwrap_or_else(|| unreachable!("every element was built"))
+        })),
+    }
+}
+
 impl<S: Strategy, const N: usize> Strategy for [S; N] {
     type Tree = ArrayValueTree<[S::Tree; N]>;
     type Value = [S::Value; N];
 
     fn new_tree(&self, runner: &mut TestRunner) -> NewTree<Self> {
         Ok(ArrayValueTree {
-            tree: unarray::build_array_result(|i| self[i].new_tree(runner))?,
+            tree: try_build_array(|i| self[i].new_tree(runner))?,
             shrinker: 0,
             last_shrinker: None,
         })
@@ -137,9 +163,7 @@ impl<S: Strategy, const N: usize> Strategy
 
     fn new_tree(&self, runner: &mut TestRunner) -> NewTree<Self> {
         Ok(ArrayValueTree {
-            tree: unarray::build_array_result(|_| {
-                self.strategy.new_tree(runner)
-            })?,
+            tree: try_build_array(|_| self.strategy.new_tree(runner))?,
             shrinker: 0,
             last_shrinker: None,
         })
@@ -215,6 +239,34 @@ small_array!(32 uniform32);
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn try_build_array_calls_in_order() {
+        let mut calls = [usize::MAX; 4];
+        let mut n = 0;
+        let built: Result<[usize; 4], ()> = try_build_array(|i| {
+            calls[n] = i;
+            n += 1;
+            Ok(i * 10)
+        });
+        assert_eq!(Ok([0, 10, 20, 30]), built);
+        assert_eq!([0, 1, 2, 3], calls);
+    }
+
+    #[test]
+    fn try_build_array_stops_at_first_error() {
+        let mut n = 0;
+        let built: Result<[usize; 4], usize> = try_build_array(|i| {
+            n += 1;
+            if i == 1 {
+                Err(i)
+            } else {
+                Ok(i)
+            }
+        });
+        assert_eq!(Err(1), built);
+        assert_eq!(2, n);
+    }
 
     #[test]
     fn shrinks_fully_ltr() {

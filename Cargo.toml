@@ -37,5 +37,4 @@ rusty-fork = { version = "0.3.0", default-features = false }
 syn = "3.0"
 tempfile = "3.0"
 trybuild = "=1.0.115"
-unarray = "0.1.4"
 x86 = "0.52.0"

@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Other Notes
+
+- Removed the `unarray` dependency. Array strategies now build their value
+  trees with an in-crate helper on top of `core::array::from_fn`.
+
 ## 1.12.0
 
 ### Breaking Changes
