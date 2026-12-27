@@ -20,10 +20,13 @@ default = ["std"]
 # Enables the use of standard-library dependent features
 std = ["proptest/std"]
 
-[dependencies]
-proptest = { version = "1.12.0", path = "../proptest", default-features = true, features = [
-    "fork",
-    "timeout",
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+proptest = { version = "1.12.0", path = "../proptest" }
+
+# WebAssembly cannot use the process-based fork and timeout features.
+[target.'cfg(target_family = "wasm")'.dependencies]
+proptest = { version = "1.12.0", path = "../proptest", default-features = false, features = [
+    "std",
     "bit-set",
 ] }
 
