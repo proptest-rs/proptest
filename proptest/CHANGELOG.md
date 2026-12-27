@@ -1,5 +1,9 @@
 ## Unreleased
 
+### New Additions
+
+- Implement `Arbitrary` for `NonZeroI128` and `NonZeroU128` on wasm32.
+
 ## 1.12.0
 
 ### Breaking Changes
