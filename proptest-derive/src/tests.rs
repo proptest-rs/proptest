@@ -79,7 +79,6 @@ test! {
         struct MyUnitStruct;
     } expands to {
         #[allow(non_local_definitions)]
-        #[allow(non_upper_case_globals)]
         #[allow(clippy::arc_with_non_send_sync)]
         const _: () = {
             use proptest as _proptest;
@@ -101,7 +100,6 @@ test! {
         struct MyTupleUnitStruct();
     } expands to {
         #[allow(non_local_definitions)]
-        #[allow(non_upper_case_globals)]
         #[allow(clippy::arc_with_non_send_sync)]
         const _: () = {
             use proptest as _proptest;
@@ -123,7 +121,6 @@ test! {
         struct MyNamedUnitStruct {}
     } expands to {
         #[allow(non_local_definitions)]
-        #[allow(non_upper_case_globals)]
         #[allow(clippy::arc_with_non_send_sync)]
         const _: () = {
             use proptest as _proptest;

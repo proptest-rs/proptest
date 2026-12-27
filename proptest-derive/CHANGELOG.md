@@ -1,5 +1,10 @@
 ## Unreleased
 
+### Bug Fixes
+
+- Allow deriving `Arbitrary` with `forbid(nonstandard_style)` and
+  `forbid(future_incompatible)`.
+
 ## 0.9.0
 
 ### Breaking Changes
