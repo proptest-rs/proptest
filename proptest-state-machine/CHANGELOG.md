@@ -1,5 +1,9 @@
 ## Unreleased
 
+### Bug Fixes
+
+- Avoid enabling process-based fork and timeout support on WebAssembly.
+
 ## 0.9.0
 
 ### Breaking Changes
