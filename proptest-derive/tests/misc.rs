@@ -6,6 +6,8 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
+#![forbid(nonstandard_style, future_incompatible)]
+
 use proptest::prelude::Arbitrary;
 use proptest::strategy::Just;
 use proptest_derive::Arbitrary;

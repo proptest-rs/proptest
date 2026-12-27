@@ -114,7 +114,6 @@ impl Impl {
         // annotated with an attribute.
         let q = quote! {
             #[allow(non_local_definitions)]
-            #[allow(non_upper_case_globals)]
             #[allow(clippy::arc_with_non_send_sync)]
             const _: () = {
             use proptest as _proptest;
